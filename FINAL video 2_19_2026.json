@@ -1,0 +1,2477 @@
+{
+  "name": "FINAL video 2/19/2026",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "generate-finalvideofixbonar",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        48,
+        64
+      ],
+      "id": "5554f726-19ca-47bd-8451-35c4bd69a3e8",
+      "name": "Webhook",
+      "webhookId": "f967347e-8428-437c-b804-2317dd559f33"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1e-YEbb1eFLCPxs6is-nJXPvirCwFRH6PSwUMu734BPA",
+          "mode": "list",
+          "cachedResultName": "Generating Ide Bonar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1e-YEbb1eFLCPxs6is-nJXPvirCwFRH6PSwUMu734BPA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PyFE3O08Apx9sQFpqOQEaBVsSufdC6-0b-JhuIJgAJM/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "job_id",
+              "lookupValue": "={{ $('Webhook').item.json.body.job_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        432,
+        64
+      ],
+      "id": "5869d258-4939-4767-a92e-9554c730fb8b",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fY5cYIs8Th64S3DK",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 40
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        64
+      ],
+      "id": "b7ca3534-75ea-4940-a983-772ee7035170",
+      "name": "Wait",
+      "webhookId": "1c4c83b4-190a-4b60-acab-ff6cef14b79c"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c50c5256-b06e-409f-98e2-f5cb4eb04a1e",
+              "leftValue": "={{ $json.msg }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1936,
+        64
+      ],
+      "id": "df075174-7873-4355-9e5e-87ac554099a6",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Ambil Data Output dari Node RunningHub\nconst response = $input.first().json;\n\n// 2. Siapkan wadah untuk list URL\nlet urlList = [];\n\nif (response.data && Array.isArray(response.data)) {\n    urlList = response.data.map(item => item.fileUrl);\n}\n\n// 3. --- PERBAIKAN DI SINI --- 🛠️\n// Jangan pakai \"\" (kosong), tapi pakai URL Silent Audio.\n// File ini durasinya 3 detik. Jadi Base Image akan tampil 3 detik sebelum narasi mulai.\nconst silentAudio = \"https://github.com/anars/blank-audio/raw/master/3-seconds-of-silence.mp3\";\n\nurlList.unshift(silentAudio); \n\n// Sekarang jumlah item tetap 41, tapi item pertama adalah file audio valid (hening).\n\n// 4. Ambil job_id Asli\nconst originalJobId = $('pemisah narasi dari array').item.json.target_job_id;\n\nreturn {\n  json: {\n    job_id: originalJobId,\n    audio_urls_for_sheet: JSON.stringify(urlList), // Siap kirim ke Creatomate\n    total_items: urlList.length\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3040,
+        112
+      ],
+      "id": "77271c5e-f6e1-4751-a751-d549150d225f",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.runninghub.ai/task/openapi/outputs",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"apiKey\": \"{{ $('pemisah narasi dari array').first().json.payload_siap_kirim.apiKey }}\",\n  \"taskId\": \"{{ $('pembuatan audio').first().json.data.taskId }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1728,
+        64
+      ],
+      "id": "c3bfb386-eb51-4256-b650-758b31a0f986",
+      "name": "Keluarin Audioo"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.runninghub.ai/task/openapi/create",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.payload_siap_kirim }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1360,
+        64
+      ],
+      "id": "3490777e-54f9-41a9-aa9f-7b5ed08a18e2",
+      "name": "pembuatan audio"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// --- BAGIAN 1: PARSING & PEMBERSIHAN DATA ---\nlet rawNarasi = item.narasi; \nlet narasiArray = [];\n\nif (typeof rawNarasi === 'string') {\n    try {\n        narasiArray = JSON.parse(rawNarasi);\n    } catch (e) {\n        narasiArray = [rawNarasi]; \n    }\n} else if (Array.isArray(rawNarasi)) {\n    narasiArray = rawNarasi;\n}\n\n// FILTER DATA: Buang baris kosong, header, dan simbol aneh\nlet cleanArray = narasiArray.filter(text => \n    text && \n    typeof text === 'string' &&\n    text.trim() !== \"\" && \n    !text.includes(\"Narration (Script)\") && \n    !text.includes(\"Timestamp\") &&\n    !text.match(/^[\\-\\s\\|:]+$/) \n);\n\nlet textForTTS = cleanArray.join(\"\\n\").replace(/^[:\\-\\.\\s]+/, \"\").trim();\nif (!textForTTS) textForTTS = \"Narrative text not found.\";\n\n// --- BAGIAN 2: RAKIT PAYLOAD (Ambil dari Edit Fields) ---\nconst payloadRunningHub = {\n  \"apiKey\": item.api_key_runninghub, // <--- Ambil dari Edit Fields\n  \"workflowId\": item.workflow_id_tts, // <--- Ambil dari Edit Fields\n  \"nodeInfoList\": [\n    {\n      \"nodeId\": item.node_id_prompt, // <--- Ambil dari Edit Fields\n      \"fieldName\": \"prompt\", \n      \"fieldValue\": textForTTS \n    }\n  ]\n};\n\nreturn {\n  json: {\n    target_job_id: item.job_id,\n    debug_preview: textForTTS,\n    payload_siap_kirim: payloadRunningHub \n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        64
+      ],
+      "id": "237e1e18-0556-482d-bf16-9e2ea5c4c8b0",
+      "name": "pemisah narasi dari array"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1e-YEbb1eFLCPxs6is-nJXPvirCwFRH6PSwUMu734BPA",
+          "mode": "list",
+          "cachedResultName": "Generating Ide Bonar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1e-YEbb1eFLCPxs6is-nJXPvirCwFRH6PSwUMu734BPA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PyFE3O08Apx9sQFpqOQEaBVsSufdC6-0b-JhuIJgAJM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Get row(s) in sheet').first().json.job_id }}",
+            "Audio_url": "={{ $json.audio_urls_for_sheet }}",
+            "Audio_checking": "DONE"
+          },
+          "matchingColumns": [
+            "job_id"
+          ],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "runninghub_task_id",
+              "displayName": "runninghub_task_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_urls",
+              "displayName": "image_urls",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "narasi",
+              "displayName": "narasi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Audio_url",
+              "displayName": "Audio_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video_url",
+              "displayName": "Video_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "base image",
+              "displayName": "base image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prompt next scene",
+              "displayName": "prompt next scene",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fullvideo_url",
+              "displayName": "fullvideo_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Audio_checking",
+              "displayName": "Audio_checking",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "videoperscene_url",
+              "displayName": "videoperscene_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video stiching status",
+              "displayName": "Video stiching status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        112,
+        416
+      ],
+      "id": "9d63e9e4-af3e-4d6e-be90-cbd158c90197",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fY5cYIs8Th64S3DK",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.runninghub.ai/task/openapi/create",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.payload_siap_kirim }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1280,
+        496
+      ],
+      "id": "f563c254-8d22-4c01-9761-c1001939ab00",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "notesInFlow": false,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ambil data input\nconst item = $input.first().json;\n\n// --- 1. PARSING DATA ---\nlet rawImages = [];\nlet rawAudios = [];\n\ntry {\n    rawImages = typeof item.image_urls === 'string' ? JSON.parse(item.image_urls) : item.image_urls;\n} catch (e) { rawImages = []; }\n\ntry {\n    rawAudios = typeof item.Audio_url === 'string' ? JSON.parse(item.Audio_url) : item.Audio_url;\n} catch (e) { rawAudios = []; }\n\n// --- 2. FILTERING (Buang yang pertama) ---\nconst finalImages = rawImages.slice(1);\nconst finalAudios = rawAudios.slice(1);\n\n// --- 3. FAN OUT & PAYLOAD CONSTRUCTION ---\nconst output = [];\n\nfor (let i = 0; i < finalImages.length; i++) {\n    output.push({\n        json: {\n            job_id: item.job_id,\n            part_index: i + 1,\n            // Bungkus langsung sesuai format HTTP Request\n            payload_siap_kirim: {\n                \"workflowId\": item.workflow_id, // Diambil dari Edit Fields\n                \"apiKey\": item.api_key,         // Diambil dari Edit Fields\n                \"nodeInfoList\": [\n                    {\n                        \"nodeId\": item.node_id_image,\n                        \"fieldName\": \"url\",\n                        \"fieldValue\": finalImages[i]\n                    },\n                    {\n                        \"nodeId\": item.node_id_audio,\n                        \"fieldName\": \"url\",\n                        \"fieldValue\": finalAudios[i] || \"\"\n                    }\n                ]\n            }\n        }\n    });\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        416
+      ],
+      "id": "991650f6-7158-4365-8718-d658b9baca60",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6869e218-5f9a-444a-b20d-0064201943b6",
+              "name": "Audio_url",
+              "value": "={{ $json.Audio_url }}",
+              "type": "string"
+            },
+            {
+              "id": "e290a804-d5f6-4130-867a-ca811ceddb8c",
+              "name": "image_urls",
+              "value": "={{ $('Get row(s) in sheet').first().json.image_urls }}",
+              "type": "string"
+            },
+            {
+              "id": "ae3cf10e-1145-493c-9cad-28421bdca8e7",
+              "name": "job_id",
+              "value": "={{ $json.job_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b95883db-456a-4f42-869f-988699608b13",
+              "name": "workflow_id",
+              "value": "2016496711983697921",
+              "type": "string"
+            },
+            {
+              "id": "17cc0828-28cc-4582-924f-622779f4eaaf",
+              "name": "api_key",
+              "value": "7c564085573e4a4d8956976c9ef62e66",
+              "type": "string"
+            },
+            {
+              "id": "ac9e2708-524b-447e-89d2-38a6dea7b645",
+              "name": "node_id_image",
+              "value": "3",
+              "type": "string"
+            },
+            {
+              "id": "b2ceea72-9028-4fae-9380-63a9aa1c8d45",
+              "name": "node_id_audio",
+              "value": "53",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        464,
+        416
+      ],
+      "id": "4efcf439-fa80-4571-a0a1-47f9ca6d5b18",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1008,
+        416
+      ],
+      "id": "0dc0ba54-7552-449e-b088-cc563be40981",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1488,
+        528
+      ],
+      "id": "622452d9-0bc3-47bd-9a4c-3013f3038e91",
+      "name": "Wait2",
+      "webhookId": "03a22cf2-9f23-4f39-b43a-4bc8e5ae43af",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 5
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.runninghub.ai/task/openapi/outputs",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"taskId\": $('HTTP Request').item.json.data.taskId,\n    \"apiKey\": \"7c564085573e4a4d8956976c9ef62e66\"\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1712,
+        528
+      ],
+      "id": "af6740eb-ca15-46bc-81b0-17199b272b47",
+      "name": "HTTP Request1",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b6df1516-00ee-474f-abf5-a02d1c3dfa71",
+              "leftValue": "={{ $json.msg }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1904,
+        528
+      ],
+      "id": "108bf508-4b47-4bea-9b40-d895091350e1",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "226e2508-ffd4-4160-b678-dabd71053451",
+              "name": "urls",
+              "value": "={{ $('Edit Fields2').item.json.urls }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3040,
+        416
+      ],
+      "id": "97729b9f-98d5-4409-bbea-0527cae2d24a",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "663bfa1d-4df7-42c7-a7d6-af2cb07348f9",
+              "name": "urls",
+              "value": "={{ $json.data[0].fileUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2624,
+        688
+      ],
+      "id": "b67093cd-912a-466b-9780-fa65e1495c91",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Ambil semua data yang masuk ke node ini (biasanya 8 item jika sudah di-batch)\nconst allItems = $input.all();\n\n// 2. Ambil konfigurasi dari item pertama saja (karena isinya sama untuk semua item)\nconst config = allItems[0].json;\nconst targetNodeIds = config.targetNodeIds.split(','); // Mengubah string \"3,4,...\" jadi array\n\n// 3. Mapping URL ke Node ID\nconst nodeInfoList = allItems.map((item, index) => {\n    return {\n        \"nodeId\": targetNodeIds[index], // Memasangkan index item dengan index ID\n        \"fieldName\": \"url\",\n        \"fieldValue\": item.json.video_url // Sesuai nama field di Edit Fields kamu\n    };\n});\n\n// 4. Output dengan struktur yang kamu inginkan\nreturn {\n    payload_stitching: {\n        \"workflowId\": config.workflowId,\n        \"apiKey\": config.apiKey,\n        \"nodeInfoList\": nodeInfoList\n    }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        1152
+      ],
+      "id": "e57881a1-3e76-4586-b154-c131a03cd58e",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.runninghub.ai/task/openapi/create",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.payload_stitching }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        848,
+        1168
+      ],
+      "id": "7650aa0c-a9f5-41dd-a375-0759fd75d759",
+      "name": "HTTP Request2",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        1168
+      ],
+      "id": "dd03f4d7-1d19-4697-b74c-df8d92441461",
+      "name": "Wait1",
+      "webhookId": "d4c6c225-e077-4dbd-a30a-d01a44929f15",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.runninghub.ai/task/openapi/outputs",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"taskId\": $('HTTP Request2').item.json.data.taskId,\n    \"apiKey\": \"7c564085573e4a4d8956976c9ef62e66\"\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1200,
+        1168
+      ],
+      "id": "1d81d579-d8bf-4fa0-8e83-ab9482eb7dda",
+      "name": "HTTP Request3",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00006768-07ae-4d69-9b79-799937a05136",
+              "name": "URL",
+              "value": "={{ $json.data[0].fileUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "1931fe89-bbd6-4ad5-92c0-f48249927180",
+              "name": "job_id",
+              "value": "={{ $('Get row(s) in sheet').first().json.job_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1728,
+        1184
+      ],
+      "id": "793101d5-03f7-4095-b85a-19cebf198533",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "batchSize": 8,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        528,
+        1024
+      ],
+      "id": "10e2afed-ae33-4085-a5aa-8d390e38be6b",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "43dbf0e1-6e2d-4d40-8c3e-4e51b62ec876",
+              "name": "final_urls",
+              "value": "={{ $('Edit Fields3').item.json.URL }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        1008
+      ],
+      "id": "cf3658bd-9b88-4292-813f-f4ca7b021381",
+      "name": "Edit Fields4"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Ambil semua data yang masuk ke node ini (biasanya 8 item jika sudah di-batch)\nconst allItems = $input.all();\n\n// 2. Ambil konfigurasi dari item pertama saja (karena isinya sama untuk semua item)\nconst config = allItems[0].json;\nconst targetNodeIds = config.targetNodeIds.split(','); // Mengubah string \"3,4,...\" jadi array\n\n// 3. Mapping URL ke Node ID\nconst nodeInfoList = allItems.map((item, index) => {\n    return {\n        \"nodeId\": targetNodeIds[index], // Memasangkan index item dengan index ID\n        \"fieldName\": \"url\",\n        \"fieldValue\": item.json.final_urls // Sesuai nama field di Edit Fields kamu\n    };\n});\n\n// 4. Output dengan struktur yang kamu inginkan\nreturn {\n    payload_stitching: {\n        \"workflowId\": config.workflowId,\n        \"apiKey\": config.apiKey,\n        \"nodeInfoList\": nodeInfoList\n    }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        1200
+      ],
+      "id": "a746235f-ff7f-4af7-b6d9-ba7715e6d19c",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8ac49969-555d-49ba-8559-9a67af616508",
+              "name": "narasi",
+              "value": "={{ $json.narasi }}",
+              "type": "string"
+            },
+            {
+              "id": "d6ce025b-1cf7-44e1-8d03-c87cbad50bc5",
+              "name": "node_id_prompt",
+              "value": "20",
+              "type": "string"
+            },
+            {
+              "id": "03494800-6329-44d7-a7f1-14cdf30fb113",
+              "name": "api_key_runninghub",
+              "value": "7c564085573e4a4d8956976c9ef62e66",
+              "type": "string"
+            },
+            {
+              "id": "d31cba55-609b-4d56-971f-aa01cc18bcc6",
+              "name": "workflow_id_tts",
+              "value": "2020037072739897346",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        64
+      ],
+      "id": "790b2200-860c-45d2-b613-f2495598e9cd",
+      "name": "Edit Fields5"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1ff34a9f-3198-4ecd-a128-866825bf9735",
+              "name": "video_url",
+              "value": "={{ $('Edit Fields1').item.json.urls }}",
+              "type": "string"
+            },
+            {
+              "id": "c635c45d-52d5-417a-bca7-3f157cf8a879",
+              "name": "apiKey",
+              "value": "7c564085573e4a4d8956976c9ef62e66",
+              "type": "string"
+            },
+            {
+              "id": "70283e49-9ad0-47d6-b59d-b55766292bd1",
+              "name": "workflowId",
+              "value": "2020892904083951617",
+              "type": "string"
+            },
+            {
+              "id": "e08a081e-a5b7-44ae-b270-96429abe0cb0",
+              "name": "targetNodeIds",
+              "value": "3,4,5,6,7,8,9,10",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        1104
+      ],
+      "id": "9d9918a3-b433-42f9-a72f-edb1e9f23cfe",
+      "name": "Edit Fields6"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e4a3b75e-5d1e-4efb-934f-08afa168ac25",
+              "name": "final_urls",
+              "value": "={{ $('Edit Fields4').item.json.final_urls }}",
+              "type": "string"
+            },
+            {
+              "id": "b3ead042-f26e-4c2d-b113-d1e0738876b6",
+              "name": "apiKey",
+              "value": "7c564085573e4a4d8956976c9ef62e66",
+              "type": "string"
+            },
+            {
+              "id": "364ce635-620a-4e22-9a0e-79e4baa6ba1d",
+              "name": "workflowId",
+              "value": "2020804911503515649",
+              "type": "string"
+            },
+            {
+              "id": "6fd230d7-7ae2-4eb6-9346-ec07c6a96397",
+              "name": "targetNodeIds",
+              "value": "1,2,3,4,5",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1952,
+        1200
+      ],
+      "id": "ed3acb06-20c4-42ad-8941-d8416f5f7ca5",
+      "name": "Edit Fields7"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.runninghub.ai/task/openapi/create",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.payload_stitching }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        688,
+        1728
+      ],
+      "id": "d513297f-81d7-4ff8-84eb-63827aed44b3",
+      "name": "HTTP Request4",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        864,
+        1728
+      ],
+      "id": "c3219275-9f8b-4290-b1e4-0a5bffe566d9",
+      "name": "Wait3",
+      "webhookId": "d4c6c225-e077-4dbd-a30a-d01a44929f15",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.runninghub.ai/task/openapi/outputs",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"taskId\": $('HTTP Request4').item.json.data.taskId,\n    \"apiKey\": \"7c564085573e4a4d8956976c9ef62e66\"\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1072,
+        1728
+      ],
+      "id": "9c526afb-d1ab-4f9a-b329-eda3e5ce4009",
+      "name": "HTTP Request5",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00006768-07ae-4d69-9b79-799937a05136",
+              "name": "URL",
+              "value": "={{ $json.data[0].fileUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "1931fe89-bbd6-4ad5-92c0-f48249927180",
+              "name": "job_id",
+              "value": "={{ $('Get row(s) in sheet').first().json.job_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1488,
+        1712
+      ],
+      "id": "e328c9b6-b222-4f5a-95b2-940a43a194cb",
+      "name": "Edit Fields8"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1PyFE3O08Apx9sQFpqOQEaBVsSufdC6-0b-JhuIJgAJM",
+          "mode": "list",
+          "cachedResultName": "Generating Ide",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PyFE3O08Apx9sQFpqOQEaBVsSufdC6-0b-JhuIJgAJM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PyFE3O08Apx9sQFpqOQEaBVsSufdC6-0b-JhuIJgAJM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video stiching status": "DONE",
+            "job_id": "={{ $('Update row in sheet').first().json.job_id }}"
+          },
+          "matchingColumns": [
+            "job_id"
+          ],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "runninghub_task_id",
+              "displayName": "runninghub_task_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_urls",
+              "displayName": "image_urls",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "narasi",
+              "displayName": "narasi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Audio_url",
+              "displayName": "Audio_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video_url",
+              "displayName": "Video_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "base image",
+              "displayName": "base image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prompt next scene",
+              "displayName": "prompt next scene",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fullvideo_url",
+              "displayName": "fullvideo_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Audio_checking",
+              "displayName": "Audio_checking",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "videoperscene_url",
+              "displayName": "videoperscene_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video stiching status",
+              "displayName": "Video stiching status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "part_video_urls",
+              "displayName": "part_video_urls",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1792,
+        1008
+      ],
+      "id": "2ff19ec2-b29c-4cdd-976a-a3381d3ffe15",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fY5cYIs8Th64S3DK",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1PyFE3O08Apx9sQFpqOQEaBVsSufdC6-0b-JhuIJgAJM",
+          "mode": "list",
+          "cachedResultName": "Generating Ide",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PyFE3O08Apx9sQFpqOQEaBVsSufdC6-0b-JhuIJgAJM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PyFE3O08Apx9sQFpqOQEaBVsSufdC6-0b-JhuIJgAJM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video stiching status": "",
+            "job_id": "={{ $('Update row in sheet').first().json.job_id }}",
+            "fullvideo_url": "={{ $json.URL }}"
+          },
+          "matchingColumns": [
+            "job_id"
+          ],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "runninghub_task_id",
+              "displayName": "runninghub_task_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_urls",
+              "displayName": "image_urls",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "narasi",
+              "displayName": "narasi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Audio_url",
+              "displayName": "Audio_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video_url",
+              "displayName": "Video_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "base image",
+              "displayName": "base image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prompt next scene",
+              "displayName": "prompt next scene",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fullvideo_url",
+              "displayName": "fullvideo_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Audio_checking",
+              "displayName": "Audio_checking",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "videoperscene_url",
+              "displayName": "videoperscene_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video stiching status",
+              "displayName": "Video stiching status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "part_video_urls",
+              "displayName": "part_video_urls",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1728,
+        1712
+      ],
+      "id": "c5682bad-c7bc-4e5d-ae33-3918dfa38b02",
+      "name": "Update row in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fY5cYIs8Th64S3DK",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "39d0e178-2795-43b5-8511-aa4e7f740a97",
+              "leftValue": "={{ $json.msg }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1392,
+        1168
+      ],
+      "id": "a3c430b5-e04f-4091-ac0b-90483a76885f",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "39d0e178-2795-43b5-8511-aa4e7f740a97",
+              "leftValue": "={{ $json.msg }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1264,
+        1728
+      ],
+      "id": "138c047e-8411-465a-a1ce-d2acf7949404",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1936,
+        1712
+      ],
+      "id": "7213a50f-28d6-4cb9-9ab2-a23efa281863",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "05d5c609-c49c-4b4a-b56e-5eebe05c734d",
+              "leftValue": "={{ $json.msg }}",
+              "rightValue": "APIKEY_TASK_STATUS_ERROR",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1952,
+        1392
+      ],
+      "id": "d68f8578-130e-4957-b61e-f2c518e2750f",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        368,
+        1392
+      ],
+      "id": "dd86cfc1-c216-4575-88b2-8232377ef245",
+      "name": "Wait4",
+      "webhookId": "1b41ee6e-3aa1-4bba-aafb-d3f158dbdf7e"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4212801f-65a3-408a-a9db-dac143f82c3b",
+              "leftValue": "={{ $json.msg }}",
+              "rightValue": "APIKEY_TASK_STATUS_ERROR",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1392,
+        1936
+      ],
+      "id": "0f646c26-b465-4a3f-813a-8f6f6faf4549",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1632,
+        2016
+      ],
+      "id": "33d8c863-a307-450f-bf30-bbc6a4a47558",
+      "name": "Wait5",
+      "webhookId": "8b3fac6d-c931-4caf-ab31-819a1a5533de"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4212801f-65a3-408a-a9db-dac143f82c3b",
+              "leftValue": "={{ $json.msg }}",
+              "rightValue": "APIKEY_TASK_STATUS_ERROR",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2080,
+        592
+      ],
+      "id": "813e9467-5ecd-4a2c-92da-75472b93a7a3",
+      "name": "If6"
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2304,
+        736
+      ],
+      "id": "fa2ae48b-bc1a-467a-9408-b79e865a8c92",
+      "name": "Wait6",
+      "webhookId": "28fd0b16-6e2e-4737-837a-441bae08af6e"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4212801f-65a3-408a-a9db-dac143f82c3b",
+              "leftValue": "={{ $json.msg }}",
+              "rightValue": "APIKEY_TASK_STATUS_ERROR",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2192,
+        96
+      ],
+      "id": "bddedafd-5b8c-47f3-beb6-28c26bba9d77",
+      "name": "If7"
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1184,
+        192
+      ],
+      "id": "7b9e6f8c-fcf9-42d5-8c12-9c689e2b01d4",
+      "name": "Wait7",
+      "webhookId": "db276cd0-cb00-481a-b756-29bfecc163e9"
+    },
+    {
+      "parameters": {
+        "content": "Creating Audio",
+        "height": 320,
+        "width": 3392
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "308a8cac-82cb-4c0e-903c-b20808a11458",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Combine Audio and Image\n",
+        "height": 608,
+        "width": 3392
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        352
+      ],
+      "typeVersion": 1,
+      "id": "e497bc21-6c3c-4a16-a8b7-c34f5b926eee",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "Stitching Video part",
+        "height": 608,
+        "width": 3392
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -16,
+        976
+      ],
+      "typeVersion": 1,
+      "id": "c4feafb7-844f-4885-a1da-c666e3d70560",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "Stitching final Video",
+        "height": 608,
+        "width": 3392
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -16,
+        1616
+      ],
+      "typeVersion": 1,
+      "id": "259b0bb8-9722-481a-a21e-63bd2e0e1669",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        1104
+      ],
+      "id": "2bd4c9cd-423e-4822-aae9-75fd7a16c99c",
+      "name": "Wait8",
+      "webhookId": "fd9ed74b-6c5c-49f0-982f-bfd1041400d0"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1e-YEbb1eFLCPxs6is-nJXPvirCwFRH6PSwUMu734BPA",
+          "mode": "list",
+          "cachedResultName": "Generating Ide Bonar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1e-YEbb1eFLCPxs6is-nJXPvirCwFRH6PSwUMu734BPA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PyFE3O08Apx9sQFpqOQEaBVsSufdC6-0b-JhuIJgAJM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video_checking": "DONE",
+            "job_id": "={{ $('Get row(s) in sheet').first().json.job_id }}"
+          },
+          "matchingColumns": [
+            "job_id"
+          ],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "runninghub_task_id",
+              "displayName": "runninghub_task_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_urls",
+              "displayName": "image_urls",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "narasi",
+              "displayName": "narasi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Audio_url",
+              "displayName": "Audio_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video_url",
+              "displayName": "Video_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "base image",
+              "displayName": "base image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prompt next scene",
+              "displayName": "prompt next scene",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fullvideo_url",
+              "displayName": "fullvideo_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Audio_checking",
+              "displayName": "Audio_checking",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video_checking",
+              "displayName": "Video_checking",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video stiching status",
+              "displayName": "Video stiching status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "part_video_urls",
+              "displayName": "part_video_urls",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3040,
+        672
+      ],
+      "id": "132c7241-14d8-4766-9b6b-0a1a945e183b",
+      "name": "Update row in sheet3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fY5cYIs8Th64S3DK",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Keluarin Audioo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keluarin Audioo": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "pembuatan audio": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "pemisah narasi dari array": {
+      "main": [
+        [
+          {
+            "node": "pembuatan audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields4": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields5": {
+      "main": [
+        [
+          {
+            "node": "pemisah narasi dari array",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields6": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields7": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request5": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields8": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "Wait4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "Wait5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait5": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If6": {
+      "main": [
+        [
+          {
+            "node": "Wait6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait6": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If7": {
+      "main": [
+        [
+          {
+            "node": "Wait7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait7": {
+      "main": [
+        [
+          {
+            "node": "pembuatan audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait8": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet3": {
+      "main": [
+        [
+          {
+            "node": "Wait8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "301c7ace-4aa8-4216-b675-c10714f3136a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e39d8207da65cb06cfde323b7ed7645d2d16d4f664d44830e2796604528db9fc"
+  },
+  "id": "7r56d7ugK8EC-bu4vxUCy",
+  "tags": []
+}
